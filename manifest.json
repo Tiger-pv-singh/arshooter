@@ -1,0 +1,26 @@
+{
+  "name": "Light Wars AR — WebAR Laser Tag FPS",
+  "short_name": "LightWarsAR",
+  "description": "Mobile-first WebAR Laser Tag FPS — no ARCore, ARKit, or native app required.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#050a12",
+  "theme_color": "#00e5ff",
+  "categories": ["games", "action", "entertainment"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23050a12'/%3E%3Ccircle cx='96' cy='96' r='56' fill='none' stroke='%2300e5ff' stroke-width='8'/%3E%3Ccircle cx='96' cy='96' r='16' fill='%23ff3355'/%3E%3Cline x1='96' y1='18' x2='96' y2='54' stroke='%2300e5ff' stroke-width='8' stroke-linecap='round'/%3E%3Cline x1='96' y1='138' x2='96' y2='174' stroke='%2300e5ff' stroke-width='8' stroke-linecap='round'/%3E%3Cline x1='18' y1='96' x2='54' y2='96' stroke='%2300e5ff' stroke-width='8' stroke-linecap='round'/%3E%3Cline x1='138' y1='96' x2='174' y2='96' stroke='%2300e5ff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23050a12'/%3E%3Ccircle cx='256' cy='256' r='148' fill='none' stroke='%2300e5ff' stroke-width='20'/%3E%3Ccircle cx='256' cy='256' r='44' fill='%23ff3355'/%3E%3Cline x1='256' y1='48' x2='256' y2='144' stroke='%2300e5ff' stroke-width='20' stroke-linecap='round'/%3E%3Cline x1='256' y1='368' x2='256' y2='464' stroke='%2300e5ff' stroke-width='20' stroke-linecap='round'/%3E%3Cline x1='48' y1='256' x2='144' y2='256' stroke='%2300e5ff' stroke-width='20' stroke-linecap='round'/%3E%3Cline x1='368' y1='256' x2='464' y2='256' stroke='%2300e5ff' stroke-width='20' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
