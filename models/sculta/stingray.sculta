@@ -1,0 +1,52 @@
+# Stingray Anti-Materiel Sniper Rifle (Sculta-Pipe, Z-up, pointing +Y)
+units("m")
+
+receiver = box(0.070, 0.50, 0.076, at=(0, 0.22, 0.028))
+  | bevel("all", 0.006, 1)
+  | mat("gunmetal", color=(0.16, 0.19, 0.25), metallic=0.86, roughness=0.26)
+
+shroud = box(0.068, 0.36, 0.060, at=(0, 0.62, 0.024))
+  | bevel("all", 0.005, 1)
+  | mat("dark_metal", color=(0.11, 0.14, 0.19), metallic=0.82, roughness=0.32)
+
+barrel = cyl(0.016, 0.52, segs=22, axis="y", at=(0, 0.88, 0.028))
+  | mat("steel", color=(0.42, 0.46, 0.54), metallic=0.95, roughness=0.18)
+
+brake = box(0.046, 0.088, 0.036, at=(0, 1.14, 0.028))
+  | bevel("all", 0.004, 1)
+  | mat("dark_steel", color=(0.12, 0.14, 0.18), metallic=0.9, roughness=0.26)
+
+scope_tube = cyl(0.024, 0.28, segs=20, axis="y", at=(0, 0.24, 0.105))
+  | mat("dark_steel", color=(0.10, 0.12, 0.16), metallic=0.88, roughness=0.24)
+scope_bell = cyl(0.035, 0.07, segs=20, axis="y", at=(0, 0.39, 0.105))
+  | mat("steel", color=(0.24, 0.28, 0.34), metallic=0.9, roughness=0.22)
+scope_lens = cyl(0.030, 0.008, segs=20, axis="y", at=(0, 0.426, 0.105))
+  | mat("glow_violet", color=(0.7, 0.4, 1.0), emissive=(0.6, 0.3, 1.0), roughness=0.1)
+
+bipod_l = cyl(0.008, 0.22, segs=12, axis="y", at=(-0.048, 0.72, -0.028))
+  | mat("steel", color=(0.3, 0.34, 0.4), metallic=0.9, roughness=0.28)
+bipod_r = cyl(0.008, 0.22, segs=12, axis="y", at=(0.048, 0.72, -0.028))
+  | mat("steel", color=(0.3, 0.34, 0.4), metallic=0.9, roughness=0.28)
+
+grip = box(0.044, 0.068, 0.16, at=(0, 0.02, -0.095))
+  | rot(18, 0, 0)
+  | bevel("all", 0.005, 1)
+  | mat("grip_poly", color=(0.06, 0.07, 0.09), metallic=0.1, roughness=0.82)
+
+mag = box(0.040, 0.092, 0.125, at=(0, 0.22, -0.09))
+  | bevel("all", 0.004, 1)
+  | mat("mag_poly", color=(0.10, 0.12, 0.16), metallic=0.25, roughness=0.6)
+
+stock_beam = box(0.042, 0.26, 0.048, at=(0, -0.14, 0.014))
+  | mat("steel", color=(0.24, 0.28, 0.34), metallic=0.88, roughness=0.28)
+cheek = box(0.048, 0.13, 0.036, at=(0, -0.13, 0.056))
+  | bevel("all", 0.005, 1)
+  | mat("grip_poly", color=(0.07, 0.08, 0.10), metallic=0.12, roughness=0.8)
+butt = box(0.056, 0.036, 0.15, at=(0, -0.28, -0.016))
+  | bevel("all", 0.005, 1)
+  | mat("grip_poly", color=(0.07, 0.08, 0.10), metallic=0.12, roughness=0.8)
+
+accent_l = box(0.006, 0.44, 0.011, at=(-0.037, 0.32, 0.032))
+  | mat("glow_violet", color=(0.7, 0.4, 1.0), emissive=(0.65, 0.3, 1.0), roughness=0.2)
+accent_r = box(0.006, 0.44, 0.011, at=(0.037, 0.32, 0.032))
+  | mat("glow_violet", color=(0.7, 0.4, 1.0), emissive=(0.65, 0.3, 1.0), roughness=0.2)

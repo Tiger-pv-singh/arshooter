@@ -1,0 +1,36 @@
+# Squall Pump-Action Tactical Shotgun (Sculta-Pipe, Z-up, pointing +Y)
+units("m")
+
+receiver = box(0.076, 0.40, 0.092, at=(0, 0.18, 0.022))
+  | bevel("all", 0.007, 1)
+  | mat("gunmetal", color=(0.18, 0.21, 0.25), metallic=0.84, roughness=0.30)
+
+barrel = cyl(0.022, 0.46, segs=20, axis="y", at=(0, 0.56, 0.038))
+  | mat("steel", color=(0.36, 0.40, 0.46), metallic=0.92, roughness=0.22)
+
+mag_tube = cyl(0.019, 0.42, segs=18, axis="y", at=(0, 0.52, -0.010))
+  | mat("dark_steel", color=(0.14, 0.16, 0.20), metallic=0.86, roughness=0.30)
+
+pump = cyl(0.034, 0.18, segs=18, axis="y", at=(0, 0.47, -0.012))
+  | mat("grip_poly", color=(0.07, 0.08, 0.10), metallic=0.12, roughness=0.82)
+
+choke = cyl(0.028, 0.055, segs=16, axis="y", at=(0, 0.78, 0.038))
+  | mat("dark_steel", color=(0.12, 0.14, 0.18), metallic=0.90, roughness=0.25)
+
+top_rail = box(0.036, 0.28, 0.012, at=(0, 0.18, 0.072))
+  | mat("steel", color=(0.30, 0.34, 0.40), metallic=0.9, roughness=0.24)
+
+grip = box(0.048, 0.072, 0.16, at=(0, 0.01, -0.08))
+  | rot(24, 0, 0)
+  | bevel("all", 0.005, 1)
+  | mat("grip_poly", color=(0.06, 0.07, 0.09), metallic=0.1, roughness=0.84)
+
+stock = box(0.056, 0.24, 0.11, at=(0, -0.14, -0.018))
+  | rot(8, 0, 0)
+  | bevel("all", 0.007, 1)
+  | mat("stock_poly", color=(0.10, 0.11, 0.13), metallic=0.14, roughness=0.80)
+
+accent_l = box(0.006, 0.26, 0.014, at=(-0.040, 0.18, 0.032))
+  | mat("glow_red", color=(1.0, 0.33, 0.2), emissive=(0.95, 0.25, 0.1), roughness=0.2)
+accent_r = box(0.006, 0.26, 0.014, at=(0.040, 0.18, 0.032))
+  | mat("glow_red", color=(1.0, 0.33, 0.2), emissive=(0.95, 0.25, 0.1), roughness=0.2)

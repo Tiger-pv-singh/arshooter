@@ -1,0 +1,46 @@
+# Viper Tactical Pistol (Sculta-Pipe, Z-up, oriented pointing along +Y)
+units("m")
+
+slide = box(0.056, 0.30, 0.054, at=(0, 0.14, 0.032))
+  | bevel("all", 0.005, 1)
+  | mat("slide_metal", color=(0.18, 0.22, 0.28), metallic=0.88, roughness=0.26)
+
+frame = box(0.052, 0.28, 0.036, at=(0, 0.13, -0.006))
+  | bevel("all", 0.004, 1)
+  | mat("polymer", color=(0.08, 0.10, 0.13), metallic=0.15, roughness=0.72)
+
+grip = box(0.044, 0.068, 0.155, at=(0, 0.045, -0.085))
+  | rot(16, 0, 0)
+  | bevel("all", 0.006, 1)
+  | mat("grip_poly", color=(0.06, 0.07, 0.09), metallic=0.1, roughness=0.82)
+
+mag_base = box(0.046, 0.074, 0.024, at=(0, 0.022, -0.162))
+  | bevel("all", 0.003, 1)
+  | mat("steel", color=(0.32, 0.36, 0.42), metallic=0.92, roughness=0.22)
+
+guard_bot = box(0.018, 0.082, 0.012, at=(0, 0.115, -0.062))
+  | mat("polymer", color=(0.08, 0.10, 0.13), metallic=0.15, roughness=0.72)
+guard_frt = box(0.018, 0.012, 0.046, at=(0, 0.152, -0.040))
+  | mat("polymer", color=(0.08, 0.10, 0.13), metallic=0.15, roughness=0.72)
+trigger = box(0.008, 0.012, 0.028, at=(0, 0.108, -0.038))
+  | rot(-20, 0, 0)
+  | mat("steel", color=(0.4, 0.44, 0.5), metallic=0.9, roughness=0.25)
+
+barrel = cyl(0.014, 0.11, segs=20, axis="y", at=(0, 0.31, 0.030))
+  | mat("steel", color=(0.36, 0.40, 0.46), metallic=0.95, roughness=0.2)
+
+muzzle = cyl(0.019, 0.032, segs=16, axis="y", at=(0, 0.355, 0.030))
+  | mat("dark_steel", color=(0.14, 0.16, 0.20), metallic=0.88, roughness=0.28)
+
+rail = box(0.032, 0.14, 0.012, at=(0, 0.20, -0.026))
+  | mat("steel", color=(0.28, 0.32, 0.38), metallic=0.85, roughness=0.3)
+
+accent_l = box(0.006, 0.18, 0.010, at=(-0.030, 0.15, 0.030))
+  | mat("glow_cyan", color=(0.0, 0.9, 1.0), emissive=(0.0, 0.8, 1.0), roughness=0.2)
+accent_r = box(0.006, 0.18, 0.010, at=(0.030, 0.15, 0.030))
+  | mat("glow_cyan", color=(0.0, 0.9, 1.0), emissive=(0.0, 0.8, 1.0), roughness=0.2)
+
+sight_front = box(0.012, 0.016, 0.016, at=(0, 0.272, 0.064))
+  | mat("glow_cyan", color=(0.0, 0.9, 1.0), emissive=(0.0, 0.8, 1.0), roughness=0.2)
+sight_rear = box(0.034, 0.016, 0.018, at=(0, 0.016, 0.064))
+  | mat("dark_steel", color=(0.14, 0.16, 0.20), metallic=0.88, roughness=0.28)

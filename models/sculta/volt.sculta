@@ -1,0 +1,40 @@
+# Volt Electric Burst Rifle (Sculta-Pipe, Z-up, pointing +Y)
+units("m")
+
+body = box(0.072, 0.46, 0.080, at=(0, 0.22, 0.030))
+  | bevel("all", 0.008, 1)
+  | mat("gunmetal", color=(0.15, 0.20, 0.28), metallic=0.85, roughness=0.26)
+
+top_rail = box(0.036, 0.48, 0.014, at=(0, 0.26, 0.078))
+  | mat("steel", color=(0.35, 0.42, 0.50), metallic=0.92, roughness=0.20)
+
+coil_top = box(0.032, 0.30, 0.020, at=(0, 0.60, 0.056))
+  | bevel("all", 0.004, 1)
+  | mat("dark_steel", color=(0.12, 0.16, 0.22), metallic=0.88, roughness=0.26)
+coil_bot = box(0.032, 0.30, 0.020, at=(0, 0.60, 0.004))
+  | bevel("all", 0.004, 1)
+  | mat("dark_steel", color=(0.12, 0.16, 0.22), metallic=0.88, roughness=0.26)
+
+core_beam = cyl(0.013, 0.36, segs=18, axis="y", at=(0, 0.60, 0.030))
+  | mat("glow_blue", color=(0.22, 0.72, 1.0), emissive=(0.18, 0.68, 1.0), roughness=0.12)
+
+ring1 = cyl(0.032, 0.020, segs=16, axis="y", at=(0, 0.50, 0.030))
+  | mat("glow_blue", color=(0.22, 0.72, 1.0), emissive=(0.18, 0.68, 1.0), roughness=0.15)
+ring2 = cyl(0.032, 0.020, segs=16, axis="y", at=(0, 0.62, 0.030))
+  | mat("glow_blue", color=(0.22, 0.72, 1.0), emissive=(0.18, 0.68, 1.0), roughness=0.15)
+ring3 = cyl(0.032, 0.020, segs=16, axis="y", at=(0, 0.74, 0.030))
+  | mat("glow_blue", color=(0.22, 0.72, 1.0), emissive=(0.18, 0.68, 1.0), roughness=0.15)
+
+grip = box(0.044, 0.068, 0.16, at=(0, 0.05, -0.095))
+  | rot(18, 0, 0)
+  | bevel("all", 0.005, 1)
+  | mat("grip_poly", color=(0.06, 0.08, 0.11), metallic=0.12, roughness=0.82)
+
+mag = box(0.040, 0.054, 0.16, at=(0, 0.27, -0.10))
+  | rot(-12, 0, 0)
+  | bevel("all", 0.004, 1)
+  | mat("mag_poly", color=(0.10, 0.14, 0.20), metallic=0.28, roughness=0.58)
+
+stock = box(0.052, 0.22, 0.115, at=(0, -0.11, 0.002))
+  | bevel("all", 0.008, 1)
+  | mat("polymer", color=(0.08, 0.11, 0.15), metallic=0.2, roughness=0.72)

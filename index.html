@@ -273,45 +273,116 @@
       gap: 8px;
     }
 
+    /* Floating Damage Numbers (PromptingAtlas Game UI pattern) */
+    #dmgNumbers {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      overflow: hidden;
+    }
+    .dmg-num {
+      position: fixed;
+      font-weight: 900;
+      font-size: 16px;
+      color: #ffffff;
+      text-shadow: 0 2px 0 #000, 0 0 8px rgba(0, 229, 255, 0.8);
+      transform: translate(-50%, -50%);
+      animation: dmgFloat 0.68s ease-out forwards;
+      letter-spacing: 0.5px;
+    }
+    .dmg-num.crit {
+      color: var(--gold);
+      font-size: 22px;
+      text-shadow: 0 2px 0 #000, 0 0 14px rgba(255, 204, 51, 0.95);
+    }
+    @keyframes dmgFloat {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+      25% { opacity: 1; transform: translate(-50%, -85%) scale(1.0); }
+      100% { opacity: 0; transform: translate(-50%, -155%) scale(0.85); }
+    }
+
+    /* Corner Tactical Minimap Radar */
+    #minimapWrap {
+      position: fixed;
+      top: calc(56px + var(--safe-top));
+      left: calc(10px + var(--safe-left));
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 229, 255, 0.55);
+      background: radial-gradient(circle, rgba(0, 32, 52, 0.72), rgba(2, 10, 20, 0.88));
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.2), inset 0 0 14px rgba(0, 229, 255, 0.12);
+      overflow: hidden;
+      z-index: 11;
+      pointer-events: none;
+    }
+    #minimapCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Diegetic Reload Ring around Crosshair */
+    #reloadRing {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 56px;
+      height: 56px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9;
+      display: none;
+      background: conic-gradient(var(--gold) var(--pct, 0%), transparent 0%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    }
+
+    /* Chamfered tactical sci-fi panel geometry */
     .hud-chip {
       pointer-events: auto;
-      background: rgba(5, 13, 24, 0.72);
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(6, 18, 34, 0.88), rgba(4, 11, 22, 0.78));
+      border: 1px solid rgba(0, 229, 255, 0.45);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border-radius: 10px;
-      padding: 6px 10px;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      padding: 6px 12px;
       font-size: 12px;
       line-height: 1.25;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.08);
     }
 
     .hud-stat-label {
-      color: var(--muted);
-      font-size: 9px;
-      letter-spacing: 1px;
+      color: var(--cyan);
+      font-size: 8px;
+      letter-spacing: 1.4px;
+      font-weight: 800;
       text-transform: uppercase;
       display: block;
     }
 
     .hud-stat-val {
-      font-weight: 800;
-      font-size: 15px;
-      color: var(--text);
+      font-weight: 900;
+      font-size: 16px;
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(0, 229, 255, 0.45);
     }
 
     .hud-mini-btn {
       pointer-events: auto;
-      background: rgba(5, 13, 24, 0.78);
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(8, 22, 42, 0.88), rgba(5, 13, 24, 0.82));
+      border: 1px solid rgba(0, 229, 255, 0.45);
       color: var(--text);
-      border-radius: 10px;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
       padding: 7px 10px;
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
       cursor: pointer;
     }
 
@@ -410,10 +481,10 @@
     }
 
     .bars-box {
-      background: rgba(5, 13, 24, 0.76);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
+      background: linear-gradient(135deg, rgba(6, 18, 34, 0.88), rgba(4, 11, 22, 0.78));
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      padding: 8px 11px;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
@@ -422,22 +493,32 @@
       display: flex;
       justify-content: space-between;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       margin-bottom: 3px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.8px;
     }
 
+    /* Segmented armor bars */
     .bar-track {
-      height: 7px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 99px;
+      position: relative;
+      height: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      transform: skewX(-16deg);
       overflow: hidden;
       margin-bottom: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .bar-track::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(90deg, transparent 0 18px, rgba(0, 0, 0, 0.55) 18px 20px);
+      pointer-events: none;
     }
 
     .bar-track:last-child { margin-bottom: 0; }
-    .bar-fill-shield { height: 100%; width: 100%; background: linear-gradient(90deg, #00a8ff, #00f0ff); transition: width 0.1s linear; }
-    .bar-fill-hp { height: 100%; width: 100%; background: linear-gradient(90deg, #ff3355, #22e58b); transition: width 0.1s linear; }
+    .bar-fill-shield { height: 100%; width: 100%; background: linear-gradient(90deg, #0088ff, #00f0ff); box-shadow: 0 0 10px rgba(0, 229, 255, 0.6); transition: width 0.1s linear; }
+    .bar-fill-hp { height: 100%; width: 100%; background: linear-gradient(90deg, #ff3355, #ffcc33 45%, #22e58b); transition: width 0.1s linear; }
 
     /* Tactical Gear Row */
     .gear-row {
@@ -469,12 +550,12 @@
     .gear-btn .cd-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: conic-gradient(rgba(0, 0, 0, 0.82) var(--cdpct, 100%), rgba(0, 229, 255, 0.12) 0%);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 900;
       color: var(--cyan);
       opacity: 0;
       pointer-events: none;
@@ -501,14 +582,33 @@
     }
 
     .ammo-box {
-      background: rgba(5, 13, 24, 0.76);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 6px 12px;
+      background: linear-gradient(135deg, rgba(6, 18, 34, 0.88), rgba(4, 11, 22, 0.78));
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      padding: 7px 14px;
       text-align: right;
-      min-width: 120px;
+      min-width: 132px;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
+    }
+    .ammo-pips {
+      display: flex;
+      justify-content: flex-end;
+      gap: 2px;
+      margin-top: 3px;
+      flex-wrap: wrap;
+      max-width: 116px;
+    }
+    .ammo-pip {
+      width: 4px;
+      height: 8px;
+      background: var(--cyan);
+      transform: skewX(-16deg);
+      box-shadow: 0 0 4px rgba(0, 229, 255, 0.7);
+    }
+    .ammo-pip.empty {
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: none;
     }
 
     .ammo-weapon {
@@ -979,8 +1079,10 @@
     <div class="scope-tag">STINGRAY 3× OPTIC</div>
   </div>
 
-  <!-- Radar Arrows -->
+  <!-- Radar Arrows & Floating Damage Numbers -->
   <div id="radarArrows"></div>
+  <div id="dmgNumbers"></div>
+  <div id="reloadRing"></div>
 
   <!-- Crosshair -->
   <div id="crosshair" style="display:none;">
@@ -1032,6 +1134,10 @@
       <div class="boss-track"><div class="boss-fill" id="bossFill"></div></div>
     </div>
 
+    <div id="minimapWrap">
+      <canvas id="minimapCanvas" width="96" height="96"></canvas>
+    </div>
+
     <div class="hud-bottom-left">
       <div class="bars-box">
         <div class="bar-row"><span style="color:var(--cyan);">VISOR SHIELD</span><span id="shieldText">100</span></div>
@@ -1063,6 +1169,7 @@
       <div class="ammo-box">
         <div class="ammo-weapon" id="hudWeaponName">VIPER</div>
         <div class="ammo-count" id="hudAmmoVal">12 <span>/ 12</span></div>
+        <div class="ammo-pips" id="ammoPips"></div>
         <div class="reload-ind" id="reloadInd">RELOADING...</div>
       </div>
       <div class="action-cluster">
@@ -1355,6 +1462,7 @@
 
   <script type="module">
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
     /* =========================================================================
        DATA DEFINITIONS: WEAPONS & ATTACHMENTS
@@ -2099,6 +2207,9 @@
         this.overcharge = false;
 
         this.tracers = [];
+        this.gltfLoader = new GLTFLoader();
+        this.gltfCache = {};
+        this.preloadScultaModels();
         this.muzzleLight = new THREE.PointLight(0x00e5ff, 0, 5);
         this.muzzleLight.position.set(0.24, -0.18, -0.95);
         this.camera.add(this.muzzleLight);
@@ -2123,6 +2234,22 @@
         this.adsActive = false;
         this.buildCurrentModel();
         this.audio.playReload();
+      }
+
+      preloadScultaModels() {
+        Object.keys(WEAPONS).forEach((id) => {
+          this.gltfLoader.load(
+            `./models/${id}.glb`,
+            (gltf) => {
+              this.gltfCache[id] = gltf.scene;
+              if (this.getWeapon().id === id && !this.previewMode) {
+                this.buildCurrentModel();
+              }
+            },
+            undefined,
+            () => { /* Graceful fallback to sculpted procedural geometry */ }
+          );
+        });
       }
 
       makeBeveledBox(w, h, d, radius = 0.008, mat) {
@@ -2158,7 +2285,7 @@
         const polymerMat = new THREE.MeshStandardMaterial({ color: 0x0f141b, metalness: 0.15, roughness: 0.78 });
         const glowMat = new THREE.MeshBasicMaterial({ color: w.color });
 
-        // Distinct weapon archetype dimensions
+        // Distinct weapon archetype dimensions (used for attachments & procedural fallback)
         let len = 0.34, height = 0.088, width = 0.056, barrelLen = 0.14;
         let hasStock = false, hasHandguard = false, hasMag = true, isPump = false, isSniper = false, isBurst = false;
         if (w.id === 'hornet') { len = 0.44; height = 0.102; width = 0.068; barrelLen = 0.14; hasStock = true; hasHandguard = true; }
@@ -2167,6 +2294,14 @@
         else if (w.id === 'stingray') { len = 0.66; height = 0.098; width = 0.068; barrelLen = 0.44; hasStock = true; hasHandguard = true; isSniper = true; }
         else if (w.id === 'volt') { len = 0.54; height = 0.112; width = 0.072; barrelLen = 0.22; hasStock = true; hasHandguard = true; isBurst = true; }
 
+        // Prefer compiled Sculta watertight GLB model when available
+        if (this.gltfCache[w.id]) {
+          const glb = this.gltfCache[w.id].clone(true);
+          // Sculta exports Z-up with barrel along +Y; rotate so barrel points along Three.js -Z
+          glb.rotation.set(-Math.PI / 2, 0, Math.PI);
+          glb.scale.setScalar(w.id === 'viper' ? 0.92 : (w.id === 'stingray' ? 0.62 : 0.72));
+          this.modelGroup.add(glb);
+        } else {
         // Upper beveled receiver / slide
         const upper = this.makeBeveledBox(width, height * 0.62, len, 0.009, upperMat);
         upper.position.set(0, height * 0.22, -len / 2);
@@ -2285,6 +2420,7 @@
             }
           }
         }
+        } // end procedural fallback
 
         // Attachment: Optic (Holographic Red Dot or Multi-Ring 3x Sniper Scope)
         if (att.optics === 'reddot') {
@@ -2823,6 +2959,13 @@
         enemy.hp -= amount;
         this.audio.playHit(isCrit);
 
+        // Emit floating damage number event
+        this.onEvent('enemy_damaged', {
+          pos: enemy.mesh.position.clone().add(new THREE.Vector3(0, enemy.isBoss ? 1.8 : 1.0, 0)),
+          amount: Math.round(amount),
+          isCrit
+        });
+
         // Update floating HP bar
         if (enemy.rig && enemy.rig.hpBarFill) {
           const ratio = Math.max(0.01, enemy.hp / enemy.maxHp);
@@ -2831,11 +2974,18 @@
           enemy.rig.hpBarFill.material.color.setHex(ratio < 0.35 ? 0xff3355 : (enemy.isBoss ? 0xffcc33 : 0x22e58b));
         }
 
-        // Knockback flinch
+        // Enrage sprint below 45% HP
+        if (!enemy.enraged && enemy.hp > 0 && enemy.hp < enemy.maxHp * 0.45) {
+          enemy.enraged = true;
+          enemy.speed *= 1.32;
+        }
+
+        // Knockback stagger reaction
+        enemy.staggerTimer = enemy.isBoss ? 0.08 : 0.22;
         if (enemy.mesh) {
           const away = enemy.mesh.position.clone().normalize();
           away.y = 0;
-          enemy.mesh.position.addScaledVector(away, enemy.isBoss ? 0.08 : 0.28);
+          enemy.mesh.position.addScaledVector(away, enemy.isBoss ? 0.08 : 0.32);
         }
 
         if (enemy.hp <= 0) {
@@ -2931,33 +3081,73 @@
           }
 
           if (e.state === 'approach_door' || e.state === 'chase') {
-            const dx = tx - px;
-            const dz = tz - pz;
-            const dist = Math.hypot(dx, dz) || 1;
-            e.mesh.position.x += (dx / dist) * e.speed * dt;
-            e.mesh.position.z += (dz / dist) * e.speed * dt;
-            e.mesh.lookAt(tx, e.groundY, tz);
+            // Hit stagger recoil tilt
+            if (e.staggerTimer && e.staggerTimer > 0) {
+              e.staggerTimer -= dt;
+              e.mesh.rotation.x = -0.25 * (e.staggerTimer / 0.22);
+              continue;
+            }
+            e.mesh.rotation.x = 0;
 
-            // Walk cycle animation
-            e.walkPhase += dt * e.speed * 5.2;
-            const bob = Math.abs(Math.sin(e.walkPhase)) * 0.09;
+            let dx = tx - px;
+            let dz = tz - pz;
+            const dist = Math.hypot(dx, dz) || 1;
+            let vx = dx / dist;
+            let vz = dz / dist;
+
+            // Flanking zigzag for Runner zombies once past the doorway
+            if (e.type === 'runner' && e.state === 'chase' && dist > 3.2) {
+              const zig = Math.sin(now * 0.005 + e.walkPhase) * 0.45;
+              vx += -vz * zig;
+              vz += vx * zig;
+            }
+
+            // Separation / flocking force so zombies spread out instead of stacking
+            let sepX = 0, sepZ = 0;
+            for (const other of this.enemies) {
+              if (other === e) continue;
+              const ox = px - other.mesh.position.x;
+              const oz = pz - other.mesh.position.z;
+              const od = Math.hypot(ox, oz);
+              const minDist = (e.isBoss || other.isBoss) ? 2.4 : 1.45;
+              if (od > 0.01 && od < minDist) {
+                const push = (minDist - od) * 0.9;
+                sepX += (ox / od) * push;
+                sepZ += (oz / od) * push;
+              }
+            }
+            vx += sepX * 0.6;
+            vz += sepZ * 0.6;
+            const vLen = Math.hypot(vx, vz) || 1;
+            vx /= vLen;
+            vz /= vLen;
+
+            e.mesh.position.x += vx * e.speed * dt;
+            e.mesh.position.z += vz * e.speed * dt;
+            e.mesh.lookAt(px + vx, e.groundY, pz + vz);
+
+            // Walk cycle animation (faster when enraged)
+            e.walkPhase += dt * e.speed * (e.enraged ? 6.6 : 5.2);
+            const bob = Math.abs(Math.sin(e.walkPhase)) * 0.095;
             e.mesh.position.y = e.groundY + bob;
             if (e.rig) {
-              const swing = Math.sin(e.walkPhase) * 0.55;
+              const swing = Math.sin(e.walkPhase) * (e.enraged ? 0.7 : 0.55);
               e.rig.legL.rotation.x = swing;
               e.rig.legR.rotation.x = -swing;
-              e.rig.armL.rotation.x = -0.15 + Math.sin(e.walkPhase + 0.5) * 0.22;
-              e.rig.armR.rotation.x = -0.15 - Math.sin(e.walkPhase + 0.5) * 0.22;
-              e.rig.head.rotation.z = Math.sin(e.walkPhase * 0.5) * 0.1;
+              e.rig.armL.rotation.x = -0.15 + Math.sin(e.walkPhase + 0.5) * 0.25;
+              e.rig.armR.rotation.x = -0.15 - Math.sin(e.walkPhase + 0.5) * 0.25;
+              e.rig.head.rotation.z = Math.sin(e.walkPhase * 0.5) * (e.enraged ? 0.16 : 0.1);
             }
           } else if (e.state === 'attack') {
             e.mesh.lookAt(0, e.groundY, 0);
             e.attackCd -= dt;
-            e.lungeAnim = Math.max(0, e.lungeAnim - dt * 3.5);
+            e.lungeAnim = Math.max(0, e.lungeAnim - dt * 3.2);
             if (e.rig) {
-              const swipe = Math.sin(e.lungeAnim * Math.PI) * 1.15;
-              e.rig.armL.rotation.x = -swipe;
-              e.rig.armR.rotation.x = -swipe;
+              // Telegraphed wind-up before swipe
+              const windUp = e.attackCd < 0.35 && e.attackCd > 0 ? -0.95 : 0;
+              const swipe = Math.sin(e.lungeAnim * Math.PI) * 1.25;
+              e.rig.armL.rotation.x = windUp - swipe;
+              e.rig.armR.rotation.x = windUp - swipe;
             }
             if (e.attackCd <= 0) {
               e.attackCd = e.isBoss ? 1.5 : 1.35;
@@ -3052,6 +3242,10 @@
       constructor(camera) {
         this.camera = camera;
         this.radarEl = document.getElementById('radarArrows');
+        this.dmgLayer = document.getElementById('dmgNumbers');
+        this.reloadRing = document.getElementById('reloadRing');
+        this.minimapCanvas = document.getElementById('minimapCanvas');
+        this.minimapCtx = this.minimapCanvas ? this.minimapCanvas.getContext('2d') : null;
         this.crosshair = document.getElementById('crosshair');
         this.hitmarker = document.getElementById('hitmarker');
         this.toastArea = document.getElementById('toastArea');
@@ -3061,6 +3255,78 @@
         this.hmTimer = null;
         this.flashTimer = null;
         this.dmgTimer = null;
+      }
+
+      spawnDamageNumber(worldPos, amount, isCrit = false) {
+        const p = worldPos.clone().project(this.camera);
+        if (p.z >= 1) return;
+        const x = (p.x * 0.5 + 0.5) * window.innerWidth + (Math.random() - 0.5) * 18;
+        const y = (-p.y * 0.5 + 0.5) * window.innerHeight + (Math.random() - 0.5) * 10;
+        const el = document.createElement('div');
+        el.className = `dmg-num ${isCrit ? 'crit' : ''}`;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.textContent = isCrit ? `CRIT ${amount}!` : `${amount}`;
+        this.dmgLayer.appendChild(el);
+        setTimeout(() => el.remove(), 700);
+      }
+
+      updateMinimap(enemies, doorways) {
+        const ctx = this.minimapCtx;
+        if (!ctx) return;
+        const size = this.minimapCanvas.width;
+        const r = size / 2;
+        const scale = r / 18;
+
+        ctx.clearRect(0, 0, size, size);
+        // Range rings
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(r, r, r * 0.35, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(r, r, r * 0.7, 0, Math.PI * 2); ctx.stroke();
+
+        // Player heading vector
+        const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion);
+        const heading = Math.atan2(fwd.x, -fwd.z);
+
+        // FOV cone (rotated relative to player heading pointing UP)
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.16)';
+        ctx.beginPath();
+        ctx.moveTo(r, r);
+        ctx.arc(r, r, r * 0.92, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55);
+        ctx.closePath();
+        ctx.fill();
+
+        const toMap = (wx, wz) => {
+          const rx = wx * Math.cos(heading) - wz * Math.sin(heading);
+          const rz = wx * Math.sin(heading) + wz * Math.cos(heading);
+          return [r + rx * scale, r + rz * scale];
+        };
+
+        // Doorways (green ticks)
+        ctx.fillStyle = '#22e58b';
+        for (const d of (doorways || [])) {
+          const [mx, my] = toMap(d.x, d.z);
+          ctx.fillRect(mx - 3, my - 2, 6, 4);
+        }
+
+        // Zombies (red/gold blips)
+        for (const e of enemies) {
+          const [mx, my] = toMap(e.mesh.position.x, e.mesh.position.z);
+          const dx = mx - r, dy = my - r;
+          const dist = Math.hypot(dx, dy);
+          const clamped = Math.min(dist, r - 5);
+          const px = dist > 0.1 ? r + (dx / dist) * clamped : r;
+          const py = dist > 0.1 ? r + (dy / dist) * clamped : r;
+          ctx.fillStyle = e.isBoss ? '#ffcc33' : (e.enraged ? '#ff1144' : '#ff5555');
+          ctx.beginPath();
+          ctx.arc(px, py, e.isBoss ? 4.2 : 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Player center dot
+        ctx.fillStyle = '#00e5ff';
+        ctx.beginPath(); ctx.arc(r, r, 3, 0, Math.PI * 2); ctx.fill();
       }
 
       toast(text, cls = '') {
@@ -3864,7 +4130,9 @@
       }
 
       handleEnemyEvent(ev, data) {
-        if (ev === 'enemy_killed') {
+        if (ev === 'enemy_damaged') {
+          this.hud.spawnDamageNumber(data.pos, data.amount, data.isCrit);
+        } else if (ev === 'enemy_killed') {
           this.kills += 1;
           this.score += data.type === 'mech' ? 150 : 75;
           this.storage.data.totalKills += 1;
@@ -3999,6 +4267,29 @@
         document.getElementById('hudAmmoVal').innerHTML = `${this.weapons.ammo[w.id]} <span>/ ${w.mag}</span>`;
         document.getElementById('reloadInd').style.display = this.weapons.reloading ? 'block' : 'none';
 
+        // Visual ammo pips strip
+        const pipsEl = document.getElementById('ammoPips');
+        if (pipsEl) {
+          const maxPips = Math.min(w.mag, 18);
+          const filled = Math.round((this.weapons.ammo[w.id] / w.mag) * maxPips);
+          let pipHtml = '';
+          for (let i = 0; i < maxPips; i++) {
+            pipHtml += `<span class="ammo-pip ${i < filled ? '' : 'empty'}"></span>`;
+          }
+          pipsEl.innerHTML = pipHtml;
+        }
+
+        // Diegetic reload progress ring around crosshair
+        if (this.hud.reloadRing) {
+          if (this.weapons.reloading) {
+            const pct = Math.max(0, Math.min(100, (1 - (this.weapons.reloadEnd - performance.now()) / w.reloadMs) * 100));
+            this.hud.reloadRing.style.display = 'block';
+            this.hud.reloadRing.style.setProperty('--pct', `${pct}%`);
+          } else {
+            this.hud.reloadRing.style.display = 'none';
+          }
+        }
+
         document.getElementById('hpText').textContent = Math.ceil(this.hp);
         document.getElementById('hpFill').style.width = `${Math.max(0, Math.min(100, this.hp))}%`;
         document.getElementById('shieldText').textContent = Math.ceil(this.shield);
@@ -4018,16 +4309,23 @@
             bossWrap.classList.remove('active');
           }
           this.hud.updateRadar(this.enemies.enemies);
+          this.hud.updateMinimap(this.enemies.enemies, this.enemies.doorways);
         }
 
-        // Gear cooldowns
-        const map = [['frag', 'gearFrag', 'cdFrag'], ['flash', 'gearFlash', 'cdFlash'], ['smoke', 'gearSmoke', 'cdSmoke'], ['cool', 'gearCool', 'cdCool']];
-        for (const [k, btnId, cdId] of map) {
+        // Gear cooldowns with circular conic-gradient sweep
+        const map = [
+          ['frag', 'gearFrag', 'cdFrag', 12],
+          ['flash', 'gearFlash', 'cdFlash', 14],
+          ['smoke', 'gearSmoke', 'cdSmoke', 15],
+          ['cool', 'gearCool', 'cdCool', 18]
+        ];
+        for (const [k, btnId, cdId, maxCd] of map) {
           if (this.gearCooldowns[k] > 0) this.gearCooldowns[k] = Math.max(0, this.gearCooldowns[k] - dt);
           const btn = document.getElementById(btnId);
           const ov = document.getElementById(cdId);
           btn.classList.toggle('on-cd', this.gearCooldowns[k] > 0);
           ov.textContent = this.gearCooldowns[k] > 0 ? Math.ceil(this.gearCooldowns[k]) : '';
+          ov.style.setProperty('--cdpct', `${(this.gearCooldowns[k] / maxCd) * 100}%`);
         }
       }
 
