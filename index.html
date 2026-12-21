@@ -9,6 +9,14 @@
   <meta name="apple-mobile-web-app-title" content="LightWarsAR" />
   <link rel="manifest" href="manifest.json" />
   <title>Light Wars AR — WebAR Laser Tag FPS</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
   <style>
     :root {
       --bg-dark: #050a12;
@@ -1462,7 +1470,6 @@
 
   <script type="module">
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-    import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
     /* =========================================================================
        DATA DEFINITIONS: WEAPONS & ATTACHMENTS
@@ -2207,7 +2214,7 @@
         this.overcharge = false;
 
         this.tracers = [];
-        this.gltfLoader = new GLTFLoader();
+        this.gltfLoader = null;
         this.gltfCache = {};
         this.preloadScultaModels();
         this.muzzleLight = new THREE.PointLight(0x00e5ff, 0, 5);
@@ -2236,7 +2243,20 @@
         this.audio.playReload();
       }
 
-      preloadScultaModels() {
+      async preloadScultaModels() {
+        try {
+          const mod = await import('https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+          if (!mod || !mod.GLTFLoader) return;
+          this.gltfLoader = new mod.GLTFLoader();
+        } catch (err) {
+          try {
+            const mod2 = await import('three/addons/loaders/GLTFLoader.js');
+            if (!mod2 || !mod2.GLTFLoader) return;
+            this.gltfLoader = new mod2.GLTFLoader();
+          } catch (err2) {
+            return; // Graceful fallback to sculpted procedural geometry
+          }
+        }
         Object.keys(WEAPONS).forEach((id) => {
           this.gltfLoader.load(
             `./models/${id}.glb`,
