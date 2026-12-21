@@ -1743,6 +1743,22 @@
         this.currentYaw = 0;
         this.currentPitch = 0;
 
+        // World-locked quaternion state (Three.js DeviceOrientationControls math)
+        this.zee = new THREE.Vector3(0, 0, 1);
+        this.up = new THREE.Vector3(0, 1, 0);
+        this.euler = new THREE.Euler();
+        this.q0 = new THREE.Quaternion();
+        this.q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)); // -PI/2 around X
+        this.targetQuat = new THREE.Quaternion();
+        this.currentQuat = new THREE.Quaternion();
+        this.offsetQuat = new THREE.Quaternion();
+        this.deviceQuat = new THREE.Quaternion();
+        this.screenOrient = 0;
+        this.hasInitialYaw = false;
+        this.lastAlpha = 0;
+        this.lastBeta = 0;
+        this.lastGamma = 0;
+
         this.dragActive = false;
         this.lastX = 0;
         this.lastY = 0;
@@ -1861,15 +1877,43 @@
         }
         if (!this.gyroBound) {
           this.gyroBound = true;
-          window.addEventListener('deviceorientation', (e) => {
-            if (e.alpha === null && e.beta === null) return;
+          const updateScreenOrient = () => {
+            const angle = (window.screen && window.screen.orientation && window.screen.orientation.angle) ||
+              window.orientation || 0;
+            this.screenOrient = THREE.MathUtils.degToRad(angle);
+          };
+          updateScreenOrient();
+          window.addEventListener('orientationchange', updateScreenOrient, false);
+
+          const onOrient = (e) => {
+            if (e.alpha === null && e.beta === null && e.gamma === null) return;
+            // Prefer absolute events if already receiving them
+            if (this.hasAbsoluteGyro && !e.isAbsoluteEvent) return;
+            if (e.isAbsoluteEvent) this.hasAbsoluteGyro = true;
+
             this.gyroActive = true;
-            const alpha = THREE.MathUtils.degToRad(e.alpha || 0);
-            const beta = THREE.MathUtils.degToRad(e.beta || 90);
-            this.rawAlpha = alpha;
-            this.targetYaw = alpha - this.yawOffset;
-            // Phone upright ~90 deg beta = horizon
-            this.targetPitch = THREE.MathUtils.clamp(beta - Math.PI / 2, -1.25, 1.25);
+            this.lastAlpha = e.alpha !== null ? THREE.MathUtils.degToRad(e.alpha) : 0;
+            this.lastBeta = e.beta !== null ? THREE.MathUtils.degToRad(e.beta) : Math.PI / 2;
+            this.lastGamma = e.gamma !== null ? THREE.MathUtils.degToRad(e.gamma) : 0;
+            this.rawAlpha = this.lastAlpha;
+
+            // Convert device Euler (ZXY) to camera world-locked quaternion
+            this.euler.set(this.lastBeta, this.lastAlpha, -this.lastGamma, 'YXZ');
+            this.deviceQuat.setFromEuler(this.euler);
+            this.deviceQuat.multiply(this.q1); // Camera looks out back of phone
+            this.deviceQuat.multiply(this.q0.setFromAxisAngle(this.zee, -this.screenOrient));
+
+            if (!this.hasInitialYaw) {
+              this.hasInitialYaw = true;
+              this.recenter();
+            }
+          };
+
+          window.addEventListener('deviceorientationabsolute', (e) => {
+            onOrient({ alpha: e.alpha, beta: e.beta, gamma: e.gamma, isAbsoluteEvent: true });
+          }, true);
+          window.addEventListener('deviceorientation', (e) => {
+            onOrient({ alpha: e.alpha, beta: e.beta, gamma: e.gamma, isAbsoluteEvent: Boolean(e.absolute) });
           }, true);
         }
         return true;
@@ -1877,8 +1921,11 @@
 
       recenter() {
         if (this.gyroActive) {
+          // Zero out the current facing yaw so "straight ahead" aligns with world -Z
+          const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(this.deviceQuat);
+          const heading = Math.atan2(forward.x, forward.z);
+          this.offsetQuat.setFromAxisAngle(this.up, Math.PI - heading);
           this.yawOffset = this.rawAlpha;
-          this.targetYaw = 0;
         } else {
           this.targetYaw = 0;
           this.targetPitch = 0;
@@ -1910,18 +1957,23 @@
       }
 
       update(dt) {
-        const lerp = 1 - Math.exp(-12 * dt);
-        // Shortest angular wrap for yaw
-        let diff = this.targetYaw - this.currentYaw;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        this.currentYaw += diff * lerp;
-        this.currentPitch += (this.targetPitch - this.currentPitch) * lerp;
-
-        this.camera.rotation.order = 'YXZ';
-        this.camera.rotation.y = this.currentYaw;
-        this.camera.rotation.x = this.currentPitch;
-        this.camera.rotation.z = 0;
+        const lerp = 1 - Math.exp(-16 * dt);
+        if (this.gyroActive) {
+          this.targetQuat.copy(this.offsetQuat).multiply(this.deviceQuat);
+          this.currentQuat.slerp(this.targetQuat, lerp);
+          this.camera.quaternion.copy(this.currentQuat);
+        } else {
+          // Smooth touch-drag fallback for desktop or devices without gyro
+          let diff = this.targetYaw - this.currentYaw;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          this.currentYaw += diff * lerp;
+          this.currentPitch += (this.targetPitch - this.currentPitch) * lerp;
+          this.camera.rotation.order = 'YXZ';
+          this.camera.rotation.y = this.currentYaw;
+          this.camera.rotation.x = this.currentPitch;
+          this.camera.rotation.z = 0;
+        }
       }
 
       sampleCenterColorHSV() {
@@ -2073,6 +2125,25 @@
         this.audio.playReload();
       }
 
+      makeBeveledBox(w, h, d, radius = 0.008, mat) {
+        const hw = w / 2, hh = h / 2, r = Math.min(radius, hw * 0.4, hh * 0.4);
+        const shape = new THREE.Shape();
+        shape.moveTo(-hw + r, -hh);
+        shape.lineTo(hw - r, -hh);
+        shape.quadraticCurveTo(hw, -hh, hw, -hh + r);
+        shape.lineTo(hw, hh - r);
+        shape.quadraticCurveTo(hw, hh, hw - r, hh);
+        shape.lineTo(-hw + r, hh);
+        shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
+        shape.lineTo(-hw, -hh + r);
+        shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+        const geo = new THREE.ExtrudeGeometry(shape, {
+          depth: d, bevelEnabled: true, bevelThickness: r * 0.8, bevelSize: r * 0.6, bevelSegments: 2
+        });
+        geo.translate(0, 0, -d / 2);
+        return new THREE.Mesh(geo, mat);
+      }
+
       buildCurrentModel(overrideId = null) {
         while (this.modelGroup.children.length > 0) {
           this.modelGroup.remove(this.modelGroup.children[0]);
@@ -2080,91 +2151,201 @@
         const w = overrideId ? WEAPONS[overrideId] : this.getWeapon();
         const att = this.getLoadout(w.id);
 
-        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e2b3c, metalness: 0.72, roughness: 0.3 });
-        const trimMat = new THREE.MeshStandardMaterial({ color: 0x0c141f, metalness: 0.5, roughness: 0.5 });
+        // Sculpted PBR materials
+        const upperMat = new THREE.MeshStandardMaterial({ color: 0x2a3441, metalness: 0.82, roughness: 0.28 });
+        const lowerMat = new THREE.MeshStandardMaterial({ color: 0x161c24, metalness: 0.42, roughness: 0.56 });
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, metalness: 0.92, roughness: 0.22 });
+        const polymerMat = new THREE.MeshStandardMaterial({ color: 0x0f141b, metalness: 0.15, roughness: 0.78 });
         const glowMat = new THREE.MeshBasicMaterial({ color: w.color });
 
-        // Body dimensions tuned per weapon archetype
-        let len = 0.42, height = 0.11, width = 0.08;
-        if (w.id === 'hornet') { len = 0.48; height = 0.12; }
-        else if (w.id === 'kodiak') { len = 0.66; height = 0.12; }
-        else if (w.id === 'squall') { len = 0.62; height = 0.14; width = 0.11; }
-        else if (w.id === 'stingray') { len = 0.88; height = 0.11; width = 0.085; }
-        else if (w.id === 'volt') { len = 0.64; height = 0.13; }
+        // Distinct weapon archetype dimensions
+        let len = 0.34, height = 0.088, width = 0.056, barrelLen = 0.14;
+        let hasStock = false, hasHandguard = false, hasMag = true, isPump = false, isSniper = false, isBurst = false;
+        if (w.id === 'hornet') { len = 0.44; height = 0.102; width = 0.068; barrelLen = 0.14; hasStock = true; hasHandguard = true; }
+        else if (w.id === 'kodiak') { len = 0.56; height = 0.104; width = 0.066; barrelLen = 0.24; hasStock = true; hasHandguard = true; }
+        else if (w.id === 'squall') { len = 0.52; height = 0.11; width = 0.078; barrelLen = 0.28; hasStock = true; isPump = true; hasMag = false; }
+        else if (w.id === 'stingray') { len = 0.66; height = 0.098; width = 0.068; barrelLen = 0.44; hasStock = true; hasHandguard = true; isSniper = true; }
+        else if (w.id === 'volt') { len = 0.54; height = 0.112; width = 0.072; barrelLen = 0.22; hasStock = true; hasHandguard = true; isBurst = true; }
 
-        const receiver = new THREE.Mesh(new THREE.BoxGeometry(width, height, len), bodyMat);
-        receiver.position.set(0, 0, -len / 2);
-        this.modelGroup.add(receiver);
+        // Upper beveled receiver / slide
+        const upper = this.makeBeveledBox(width, height * 0.62, len, 0.009, upperMat);
+        upper.position.set(0, height * 0.22, -len / 2);
+        this.modelGroup.add(upper);
 
-        // Energy strip
-        const strip = new THREE.Mesh(new THREE.BoxGeometry(width + 0.008, 0.018, len * 0.78), glowMat);
-        strip.position.set(0, 0.015, -len * 0.52);
-        this.modelGroup.add(strip);
+        // Lower polymer chassis
+        const lower = this.makeBeveledBox(width * 0.94, height * 0.48, len * 0.88, 0.007, lowerMat);
+        lower.position.set(0, -height * 0.2, -len * 0.44);
+        this.modelGroup.add(lower);
 
-        // Grip
-        const grip = new THREE.Mesh(new THREE.BoxGeometry(width * 0.75, 0.18, 0.09), trimMat);
-        grip.position.set(0, -0.12, -0.05);
-        grip.rotation.x = 0.25;
-        this.modelGroup.add(grip);
-
-        // Barrel
-        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.022, 0.18, 10), trimMat);
-        barrel.rotation.x = Math.PI / 2;
-        barrel.position.set(0, 0.02, -len - 0.08);
-        this.modelGroup.add(barrel);
-
-        // Attachment: Optic
-        if (att.optics === 'reddot') {
-          const housing = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.045, 0.08), trimMat);
-          housing.position.set(0, height / 2 + 0.022, -len * 0.35);
-          this.modelGroup.add(housing);
-          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.008, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff2244 }));
-          dot.position.set(0, height / 2 + 0.026, -len * 0.33);
-          this.modelGroup.add(dot);
-        } else if (att.optics === 'scope3x' || w.scope) {
-          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.028, 0.22, 10), trimMat);
-          tube.rotation.x = Math.PI / 2;
-          tube.position.set(0, height / 2 + 0.035, -len * 0.38);
-          this.modelGroup.add(tube);
-          const lens = new THREE.Mesh(new THREE.CircleGeometry(0.022, 10), new THREE.MeshBasicMaterial({ color: 0x00e5ff }));
-          lens.position.set(0, height / 2 + 0.035, -len * 0.38 - 0.112);
-          lens.rotation.y = Math.PI;
-          this.modelGroup.add(lens);
+        // Top Picatinny rail with machined teeth
+        const railLen = len * 0.72;
+        const railBase = new THREE.Mesh(new THREE.BoxGeometry(width * 0.56, 0.012, railLen), steelMat);
+        railBase.position.set(0, height * 0.56, -len * 0.46);
+        this.modelGroup.add(railBase);
+        const teeth = Math.max(5, Math.floor(railLen / 0.032));
+        for (let i = 0; i < teeth; i++) {
+          const tooth = new THREE.Mesh(new THREE.BoxGeometry(width * 0.6, 0.007, 0.014), polymerMat);
+          tooth.position.set(0, height * 0.61, -len * 0.14 - i * (railLen / teeth));
+          this.modelGroup.add(tooth);
         }
 
-        // Attachment: Suppressor
+        // Side glowing accent rails & cooling vents
+        for (const side of [-1, 1]) {
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.011, len * 0.68), glowMat);
+          strip.position.set(side * (width / 2 + 0.005), height * 0.18, -len * 0.5);
+          this.modelGroup.add(strip);
+
+          // Ejection / vent serrations
+          for (let v = 0; v < 4; v++) {
+            const slot = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.022, 0.012), polymerMat);
+            slot.position.set(side * (width / 2 + 0.004), height * 0.34, -0.07 - v * 0.026);
+            this.modelGroup.add(slot);
+          }
+        }
+
+        // Contoured Pistol Grip + Trigger Guard
+        const grip = this.makeBeveledBox(width * 0.66, 0.165, 0.068, 0.008, polymerMat);
+        grip.position.set(0, -0.11, -0.055);
+        grip.rotation.x = 0.28;
+        this.modelGroup.add(grip);
+
+        const guardBottom = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.01, 0.085), lowerMat);
+        guardBottom.position.set(0, -0.078, -0.13);
+        const guardFront = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.048, 0.01), lowerMat);
+        guardFront.position.set(0, -0.055, -0.168);
+        const trigger = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.028, 0.012), steelMat);
+        trigger.position.set(0, -0.052, -0.125);
+        trigger.rotation.x = 0.35;
+        this.modelGroup.add(guardBottom, guardFront, trigger);
+
+        // Magazine (curved/angled for rifles, extended for SMG)
+        if (hasMag) {
+          const magH = w.id === 'hornet' ? 0.19 : (w.id === 'viper' ? 0.08 : 0.15);
+          const magZ = w.id === 'viper' ? -0.05 : -0.22;
+          const mag = this.makeBeveledBox(width * 0.56, magH, w.id === 'stingray' ? 0.068 : 0.048, 0.005, polymerMat);
+          mag.position.set(0, -0.08 - magH * 0.28, magZ);
+          mag.rotation.x = w.id === 'kodiak' || w.id === 'volt' ? -0.22 : 0.12;
+          this.modelGroup.add(mag);
+        }
+
+        // Shrouded Handguard
+        if (hasHandguard) {
+          const hgLen = isSniper ? 0.3 : 0.22;
+          const hg = this.makeBeveledBox(width * 1.06, height * 0.78, hgLen, 0.01, lowerMat);
+          hg.position.set(0, height * 0.08, -len - hgLen * 0.32);
+          this.modelGroup.add(hg);
+          for (let c = 0; c < 4; c++) {
+            const rib = new THREE.Mesh(new THREE.BoxGeometry(width * 1.12, 0.016, 0.016), isBurst ? glowMat : steelMat);
+            rib.position.set(0, height * 0.08, -len - c * 0.045);
+            this.modelGroup.add(rib);
+          }
+        }
+
+        // Pump-action forend & under-tube for Squall Shotgun
+        if (isPump) {
+          const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.18, 12), polymerMat);
+          pump.rotation.x = Math.PI / 2;
+          pump.position.set(0, -0.025, -len - 0.06);
+          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.3, 12), steelMat);
+          tube.rotation.x = Math.PI / 2;
+          tube.position.set(0, -0.025, -len - 0.12);
+          this.modelGroup.add(pump, tube);
+        }
+
+        // Barrel & Slotted Muzzle Brake
+        const barrelZ = -len - barrelLen / 2;
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.02, barrelLen + 0.08, 14), steelMat);
+        barrel.rotation.x = Math.PI / 2;
+        barrel.position.set(0, 0.022, barrelZ);
+        this.modelGroup.add(barrel);
+
+        const brake = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.022, 0.055, 12), upperMat);
+        brake.rotation.x = Math.PI / 2;
+        brake.position.set(0, 0.022, -len - barrelLen - 0.035);
+        this.modelGroup.add(brake);
+
+        // Tactical Buttstock
+        if (hasStock) {
+          const sLen = isSniper ? 0.28 : 0.2;
+          const beam = this.makeBeveledBox(width * 0.45, 0.036, sLen, 0.006, steelMat);
+          beam.position.set(0, 0.008, sLen / 2 - 0.01);
+          const pad = this.makeBeveledBox(width * 0.72, 0.14, 0.035, 0.006, polymerMat);
+          pad.position.set(0, -0.022, sLen - 0.005);
+          this.modelGroup.add(beam, pad);
+          if (isSniper) {
+            const cheek = this.makeBeveledBox(width * 0.62, 0.038, 0.12, 0.007, polymerMat);
+            cheek.position.set(0, 0.04, sLen * 0.52);
+            this.modelGroup.add(cheek);
+            // Folded front bipod
+            for (const side of [-1, 1]) {
+              const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.006, 0.19, 8), steelMat);
+              leg.rotation.x = Math.PI / 2 + 0.12;
+              leg.position.set(side * 0.042, -0.05, -len - 0.24);
+              this.modelGroup.add(leg);
+            }
+          }
+        }
+
+        // Attachment: Optic (Holographic Red Dot or Multi-Ring 3x Sniper Scope)
+        if (att.optics === 'reddot') {
+          const base = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.014, 0.075), polymerMat);
+          base.position.set(0, height * 0.65, -len * 0.42);
+          const hood = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.005, 8, 20), upperMat);
+          hood.position.set(0, height * 0.65 + 0.028, -len * 0.42);
+          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff2244 }));
+          dot.position.set(0, height * 0.65 + 0.028, -len * 0.4);
+          this.modelGroup.add(base, hood, dot);
+        } else if (att.optics === 'scope3x' || w.scope) {
+          const scZ = -len * 0.44;
+          const scY = height * 0.66 + 0.036;
+          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, 0.26, 16), upperMat);
+          tube.rotation.x = Math.PI / 2;
+          tube.position.set(0, scY, scZ);
+          const bellFront = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.026, 0.06, 16), steelMat);
+          bellFront.rotation.x = Math.PI / 2;
+          bellFront.position.set(0, scY, scZ - 0.14);
+          const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.026, 10), steelMat);
+          turret.position.set(0, scY + 0.028, scZ);
+          const lens = new THREE.Mesh(new THREE.CircleGeometry(0.028, 16), new THREE.MeshBasicMaterial({ color: 0x00e5ff }));
+          lens.position.set(0, scY, scZ - 0.172);
+          lens.rotation.y = Math.PI;
+          this.modelGroup.add(tube, bellFront, turret, lens);
+        }
+
+        // Attachment: Knurled Suppressor
         if (att.muzzle === 'suppressor') {
-          const sup = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.24, 12), new THREE.MeshStandardMaterial({ color: 0x111822, metalness: 0.85, roughness: 0.25 }));
+          const sup = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.24, 16), polymerMat);
           sup.rotation.x = Math.PI / 2;
-          sup.position.set(0, 0.02, -len - 0.24);
-          this.modelGroup.add(sup);
+          sup.position.set(0, 0.022, -len - barrelLen - 0.14);
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.02, 16), steelMat);
+          cap.rotation.x = Math.PI / 2;
+          cap.position.set(0, 0.022, -len - barrelLen - 0.03);
+          this.modelGroup.add(sup, cap);
         }
 
         // Attachment: Underbarrel
         if (att.under === 'laser_red' || att.under === 'laser_green') {
           const lColor = att.under === 'laser_green' ? 0x22ff66 : 0xff2244;
-          const box = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.032, 0.08), trimMat);
-          box.position.set(0, -height / 2 - 0.015, -len * 0.65);
-          this.modelGroup.add(box);
+          const box = this.makeBeveledBox(0.034, 0.028, 0.082, 0.005, polymerMat);
+          box.position.set(0, -height * 0.42 - 0.018, -len * 0.72);
           const beam = new THREE.Mesh(
             new THREE.CylinderGeometry(0.0028, 0.0028, 18, 6),
             new THREE.MeshBasicMaterial({ color: lColor, transparent: true, opacity: 0.55 })
           );
           beam.rotation.x = Math.PI / 2;
-          beam.position.set(0, -height / 2 - 0.015, -len * 0.65 - 9);
-          this.modelGroup.add(beam);
+          beam.position.set(0, -height * 0.42 - 0.018, -len * 0.72 - 9);
+          this.modelGroup.add(box, beam);
         } else if (att.under === 'light') {
-          const box = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.024, 0.09, 10), trimMat);
-          box.rotation.x = Math.PI / 2;
-          box.position.set(0, -height / 2 - 0.02, -len * 0.65);
-          this.modelGroup.add(box);
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.023, 0.095, 14), steelMat);
+          body.rotation.x = Math.PI / 2;
+          body.position.set(0, -height * 0.42 - 0.022, -len * 0.72);
           const cone = new THREE.Mesh(
             new THREE.ConeGeometry(0.55, 6, 12, 1, true),
             new THREE.MeshBasicMaterial({ color: 0xfff3cc, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
           );
           cone.rotation.x = Math.PI / 2;
-          cone.position.set(0, -height / 2 - 0.02, -len * 0.65 - 3.05);
-          this.modelGroup.add(cone);
+          cone.position.set(0, -height * 0.42 - 0.022, -len * 0.72 - 3.05);
+          this.modelGroup.add(body, cone);
         }
       }
 
